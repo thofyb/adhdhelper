@@ -40,6 +40,8 @@ public class App {
         try (FFmpegFrameGrabber video = new FFmpegFrameGrabber(videoPath.toString());
              FFmpegFrameGrabber audio = new FFmpegFrameGrabber(audioPath.toString())) {
 
+            // Не тащим аудио из видео, чтобы заменить его своим
+            video.setAudioChannels(0);
             video.start();
             audio.start();
 
@@ -54,8 +56,8 @@ public class App {
                 rec.setFrameRate(fps);
                 rec.setVideoCodec(avcodec.AV_CODEC_ID_H264);
                 rec.setAudioCodec(avcodec.AV_CODEC_ID_AAC);
-                rec.setVideoOption("preset", "veryfast");
-                rec.setVideoOption("crf", "23"); // ниже — лучше качество/больше размер; 18–28 разумно
+                rec.setVideoOption("preset", "medium"); // медленнее, но лучше качество
+                rec.setVideoOption("crf", "20"); // ниже — лучше качество/больше размер; 18–28 разумно
                 rec.setAudioBitrate(128_000);
                 rec.setSampleRate(audio.getSampleRate() > 0 ? audio.getSampleRate() : 44100);
                 rec.start();
@@ -63,10 +65,12 @@ public class App {
                 Frame vf;
                 while ((vf = video.grab()) != null) {
                     if (audioEndUs > 0 && video.getTimestamp() > audioEndUs) break;
+                    if (vf.samples != null) continue; // пропускаем аудио из исходного видео
                     rec.setTimestamp(video.getTimestamp());
                     rec.record(vf);
                 }
 
+                rec.setTimestamp(0); // начинаем аудио с нуля
                 audio.setTimestamp(0);
                 Frame af;
                 while ((af = audio.grab()) != null) {
