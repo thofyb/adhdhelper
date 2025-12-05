@@ -1,0 +1,16 @@
+.idea
+.vscode
+
+# Ignore Gradle project-specific cache directory
+.gradle
+
+# Ignore Gradle build output directory
+build
+input
+output
+
+# Ignore IDE/build artifacts inside app module
+app/bin/
+app/build/
+app/input/
+app/output/
